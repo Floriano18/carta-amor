@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Carta Romântica</title>
+    <style>
+        :root {
+            --rosa-claro: #fff0f6;
+            --rosa-medio: #ff9999;
+            --rosa-escuro: #ff1a66;
+            --sombra: 0 10px 25px rgba(0, 0, 0, 0.2);
+        }
+        
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            font-family: 'Arial', cursive;
+            background-image: url('https://images.unsplash.com/photo-1518199266791-5375a83190b7?ixlib=rb-1.2.1&auto=format&fit=crop&w=1350&q=80');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        body::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(255, 240, 246, 0.7);
+            z-index: 0;
+        }
+        
+        .container {
+            width: 100%;
+            max-width: 450px;
+            padding: 20px;
+            position: relative;
+            z-index: 1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            margin: 20px 0;
+        }
+        
+        .envelope {
+            position: relative;
+            width: 100%;
+            height: 240px;
+            background-color: var(--rosa-medio);
+            border-radius: 12px;
+            box-shadow: var(--sombra);
+            transition: all 0.7s ease;
+            z-index: 1;
+            margin-top: 40px;
+        }
+        
+        .envelope:before {
+            content: '';
+            position: absolute;
+            top: 0;
+            width: 0;
+            height: 0;
+            border-left: 225px solid transparent;
+            border-right: 225px solid transparent;
+            border-top: 140px solid #ff7373;
+            transform-origin: top;
+            transition: all 0.7s ease;
+            z-index: 2;
+        }
+        
+        .heart {
+            position: absolute;
+            top: -40px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 80px;
+            height: 80px;
+            background-color: var(--rosa-escuro);
+            z-index: 4;
+            cursor: pointer;
+            transition: all 0.4s ease;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+        }
+        
+        .heart:before, .heart:after {
+            content: '';
+            position: absolute;
+            width: 80px;
+            height: 80px;
+            background-color: var(--rosa-escuro);
+            border-radius: 50%;
+        }
+        
+        .heart:before {
+            top: -40px;
+            left: 0;
+        }
+        
+        .heart:after {
+            top: 0;
+            left: 40px;
+        }
+        
+        .letter {
+            position: absolute;
+            bottom: 20px;
+            left: 25px;
+            right: 25px;
+            top: 25px;
+            background-color: white;
+            border-radius: 10px;
+            padding: 25px;
+            box-sizing: border-box;
+            opacity: 0;
+            transform: scale(0.95);
+            transition: all 0.7s ease;
+            text-align: center;
+            z-index: 1;
+            box-shadow: 0 3px 8px rgba(0,0,0,0.1) inset;
+            overflow-y: auto;
+            max-height: calc(100% - 50px);
+        }
+        
+        .letter-content {
+            background-color: white;
+            padding: 25px;
+            border-radius: 8px;
+            min-height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            border: 1px solid rgba(255, 102, 102, 0.2);
+        }
+        
+        /* Quando o envelope está aberto */
+        .envelope.open {
+            height: 75vh;
+            min-height: 500px;
+            max-height: 700px;
+            margin-top: 0;
+        }
+        
+        .envelope.open:before {
+            transform: rotateX(180deg);
+        }
+        
+        .envelope.open .letter {
+            opacity: 1;
+            transform: scale(1);
+            transition-delay: 0.3s;
+        }
+        
+        .envelope.open .heart {
+            opacity: 0;
+            transform: translateX(-50%) scale(0.5);
+        }
+        
+        h1 {
+            color: var(--rosa-escuro);
+            font-size: 28px;
+            margin-bottom: 25px;
+            text-shadow: 0 2px 3px rgba(0,0,0,0.1);
+        }
+        
+        p {
+            color: #555;
+            line-height: 1.8;
+            margin-bottom: 18px;
+            font-size: 18px;
+        }
+        
+        .signature {
+            font-style: italic;
+            color: var(--rosa-escuro);
+            margin-top: 35px;
+            font-weight: bold;
+            font-size: 22px;
+            text-shadow: 0 2px 3px rgba(0,0,0,0.1);
+        }
+
+        /* Confetes */
+        .confetti {
+            position: fixed;
+            width: 15px;
+            height: 15px;
+            opacity: 0;
+            z-index: 10;
+            animation: fall 3s linear forwards;
+        }
+        
+        @keyframes fall {
+            0% {
+                transform: translateY(-100px) rotate(0deg);
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(100vh) rotate(360deg);
+                opacity: 0;
+            }
+        }
+
+        /* Barra de rolagem personalizada */
+        .letter::-webkit-scrollbar {
+            width: 8px;
+        }
+        
+        .letter::-webkit-scrollbar-track {
+            background: #f8f8f8;
+            border-radius: 4px;
+        }
+        
+        .letter::-webkit-scrollbar-thumb {
+            background: #ff9999;
+            border-radius: 4px;
+        }
+        
+        .letter::-webkit-scrollbar-thumb:hover {
+            background: #ff6666;
+        }
+
+        /* Responsividade */
+        @media (max-width: 500px) {
+            .container {
+                max-width: 90%;
+                padding: 15px;
+            }
+            
+            .envelope {
+                height: 200px;
+            }
+            
+            .envelope:before {
+                border-left: 180px solid transparent;
+                border-right: 180px solid transparent;
+                border-top: 110px solid #ff7373;
+            }
+            
+            .letter {
+                padding: 15px;
+                left: 15px;
+                right: 15px;
+                top: 15px;
+                bottom: 15px;
+            }
+            
+            .letter-content {
+                padding: 15px;
+            }
+            
+            h1 {
+                font-size: 24px;
+            }
+            
+            p {
+                font-size: 16px;
+            }
+            
+            .signature {
+                font-size: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="envelope" id="envelope">
+            <div class="heart" id="heartButton"></div>
+            <div class="letter">
+                <div class="letter-content">
+                    <h1>Para Meu Amor YASMIN</h1>
+                    <p>Quando nossos olhos se encontram,</p>
+                    <p>o mundo parece parar por um instante.</p>
+                    <p>Cada momento ao teu lado é um tesouro</p>
+                    <p>que guardo cuidadosamente no meu coração.</p>
+                    <p>Não existem palavras suficientes</p>
+                    <p>para expressar o que sinto por você.</p>
+                    <div class="signature">Com amor: HENRY</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Efeito de pulsar o coração
+        const heart = document.querySelector('.heart');
+        setInterval(() => {
+            heart.style.transform = `translateX(-50%) scale(${1 + Math.sin(Date.now()/500)*0.1})`;
+        }, 50);
+        
+        // Efeito de confetes
+        const envelope = document.getElementById('envelope');
+        const heartButton = document.getElementById('heartButton');
+        const colors = ['#ff1a66', '#ff6699', '#ff99cc', '#ff3333', '#ff6666'];
+        
+        // Abrir com clique no coração ou envelope
+        heartButton.addEventListener('click', toggleEnvelope);
+        envelope.addEventListener('click', toggleEnvelope);
+        
+        function toggleEnvelope() {
+            envelope.classList.toggle('open');
+            
+            if(envelope.classList.contains('open')) {
+                createConfetti();
+            }
+        }
+        
+        function createConfetti() {
+            for(let i = 0; i < 80; i++) {
+                const confetti = document.createElement('div');
+                confetti.classList.add('confetti');
+                
+                // Posição aleatória
+                const left = Math.random() * 100;
+                confetti.style.left = `${left}%`;
+                
+                // Tamanho aleatório
+                const size = Math.random() * 12 + 8;
+                confetti.style.width = `${size}px`;
+                confetti.style.height = `${size}px`;
+                
+                // Forma de coração (50% de chance)
+                if(Math.random() > 0.5) {
+                    confetti.style.borderRadius = '0';
+                    confetti.style.transform = 'rotate(45deg)';
+                    confetti.innerHTML = '❤';
+                    confetti.style.fontSize = `${size}px`;
+                    confetti.style.lineHeight = `${size}px`;
+                    confetti.style.textAlign = 'center';
+                    confetti.style.backgroundColor = 'transparent';
+                    confetti.style.color = colors[Math.floor(Math.random() * colors.length)];
+                } else {
+                    // Círculo ou quadrado
+                    if(Math.random() > 0.5) {
+                        confetti.style.borderRadius = '50%';
+                    }
+                    confetti.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                }
+                
+                // Atraso e duração da animação
+                confetti.style.animationDelay = `${Math.random() * 0.5}s`;
+                confetti.style.animationDuration = `${Math.random() * 2 + 2}s`;
+                
+                document.body.appendChild(confetti);
+                
+                // Remover após a animação
+                setTimeout(() => {
+                    confetti.remove();
+                }, 3000);
+            }
+        }
+    </script>
+</body>
+</html>
